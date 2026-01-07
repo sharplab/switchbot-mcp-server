@@ -1,0 +1,3 @@
+[submodule "switchbot-client/vendor/SwitchBotAPI"]
+	path = switchbot-client/vendor/SwitchBotAPI
+	url = https://github.com/OpenWonderLabs/SwitchBotAPI.git
