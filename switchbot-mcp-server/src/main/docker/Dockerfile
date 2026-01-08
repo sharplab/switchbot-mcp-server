@@ -3,15 +3,15 @@
 #
 # Before building the container image run:
 #
-# ./gradlew build -Dquarkus.package.jar.type=legacy-jar
+# ./gradlew build
 #
 # Then, build the image with:
 #
-# docker build -f src/main/docker/Dockerfile.legacy-jar -t quarkus/switchbot-mcp-server-legacy-jar .
+# docker build -f src/main/docker/Dockerfile.jvm -t quarkus/switchbot-mcp-server-jvm .
 #
 # Then run the container using:
 #
-# docker run -i --rm -p 8080:8080 quarkus/switchbot-mcp-server-legacy-jar
+# docker run -i --rm -p 8080:8080 quarkus/switchbot-mcp-server-jvm
 #
 # If you want to include the debug port into your docker image
 # you will have to expose the debug port (default 5005 being the default) like this :  EXPOSE 8080 5005.
@@ -20,7 +20,7 @@
 #
 # Then run the container using :
 #
-# docker run -i --rm -p 8080:8080 quarkus/switchbot-mcp-server-legacy-jar
+# docker run -i --rm -p 8080:8080 quarkus/switchbot-mcp-server-jvm
 #
 # This image uses the `run-java.sh` script to run the application.
 # This scripts computes the command line to execute your Java application, and
@@ -78,17 +78,16 @@
 #   accessed directly. (example: "foo.example.com,bar.example.com")
 #
 ###
-FROM registry.access.redhat.com/ubi9/openjdk-21:1.23
+FROM registry.access.redhat.com/ubi9/openjdk-21:1.24-2 AS build
+WORKDIR /work/
+COPY --chown=185:0 . .
+RUN chmod +x gradlew \
+    && ./gradlew :switchbot-mcp-server:build -Dquarkus.package.jar.type=uber-jar
 
-ENV LANGUAGE='en_US:en'
-
-
-COPY build/lib/* /deployments/lib/
-COPY build/*-runner.jar /deployments/quarkus-run.jar
-
+FROM registry.access.redhat.com/ubi9/openjdk-21-runtime:1.24-2
+ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
+ENV JAVA_OPTIONS="-Dquarkus.http.host=0.0.0.0"
+WORKDIR /deployments
+COPY --from=build /work/switchbot-mcp-server/build/switchbot-mcp-server.jar .
 EXPOSE 8080
-USER 185
-ENV JAVA_OPTS_APPEND="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
-ENV JAVA_APP_JAR="/deployments/quarkus-run.jar"
-
-ENTRYPOINT [ "/opt/jboss/container/java/run/run-java.sh" ]
+CMD ["java", "-jar", "switchbot-mcp-server.jar"]

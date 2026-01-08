@@ -57,12 +57,23 @@ Set the following environment variables or specify them in `switchbot-mcp-server
 To build the self-contained executable JAR and run the server, execute the following commands from the project root:
 
 ```bash
-./gradlew build -Dquarkus.package.jar.type=uber-jar
+./gradlew :switchbot-mcp-server:build -Dquarkus.package.jar.type=uber-jar
 java -jar switchbot-mcp-server/build/switchbot-mcp-server.jar
 ```
 
 Ensure that the `SWITCHBOT_API_TOKEN` and `SWITCHBOT_API_SECRET` environment variables are set or configured in `application.properties` before running.
 
+### Running with Docker
+
+To build and run the Docker image, execute the following commands from the project root:
+
+```bash
+docker build -f switchbot-mcp-server/src/main/docker/Dockerfile -t switchbot-mcp-server .
+docker run -i --rm -p 8080:8080 \
+  -e SWITCHBOT_API_TOKEN=your_token \
+  -e SWITCHBOT_API_SECRET=your_secret \
+  switchbot-mcp-server
+```
 ## Registration with MCP Clients
 
 To integrate with an MCP client (e.g., Claude Desktop), configure it to launch this server. An example configuration entry for `claude_desktop_config.json` might look like this:
