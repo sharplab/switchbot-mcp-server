@@ -4,7 +4,6 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
-        mavenLocal()
     }
     plugins {
         id(quarkusPluginId) version quarkusPluginVersion
