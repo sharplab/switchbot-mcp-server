@@ -1,5 +1,5 @@
 [versions]
-quarkus = "3.30.5"
+quarkus = "3.30.6"
 
 kotlin = "2.3.0"
 ktor = "3.0.3"
