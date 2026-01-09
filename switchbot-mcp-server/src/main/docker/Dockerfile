@@ -78,13 +78,13 @@
 #   accessed directly. (example: "foo.example.com,bar.example.com")
 #
 ###
-FROM registry.access.redhat.com/ubi9/openjdk-21:1.24-2 AS build
+FROM registry.access.redhat.com/ubi9/openjdk-21:latest AS build
 WORKDIR /work/
 COPY --chown=185:0 . .
 RUN chmod +x gradlew \
     && ./gradlew :switchbot-mcp-server:build -Dquarkus.package.jar.type=uber-jar
 
-FROM registry.access.redhat.com/ubi9/openjdk-21-runtime:1.24-2
+FROM registry.access.redhat.com/ubi9/openjdk-21-runtime:latest
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
 ENV JAVA_OPTIONS="-Dquarkus.http.host=0.0.0.0"
 WORKDIR /deployments
