@@ -28,8 +28,8 @@ jobs:
           tags=$(git ls-remote --tags --refs | grep -o 'refs/tags/.*\.RELEASE$' | sed 's#refs/tags/##' | jq -c -R -s 'split("\n") | map(select(length > 0))')
           echo "tags=${tags}" >> $GITHUB_OUTPUT
 
-  rebuild:
-    name: Rebuild and Push Tagged Release
+  rebuild-ghcr:
+    name: Rebuild and Push to GHCR
     runs-on: ubuntu-latest
     needs: list-tags
     if: needs.list-tags.outputs.tags != '[]'
@@ -52,12 +52,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Quay.io
-        uses: docker/login-action@v3
-        with:
-          registry: quay.io
-          username: ${{ secrets.QUAY_BOT_USERNAME }}
-          password: ${{ secrets.QUAY_BOT_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
@@ -65,7 +61,6 @@ jobs:
         with:
           images: |
             ghcr.io/${{ github.repository }}
-            quay.io/sharplab/switchbot-mcp-server
           tags: |
             type=raw,value=${{ matrix.tag }}
 
@@ -79,3 +74,48 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
           sbom: true
+
+  rebuild-quay:
+    name: Rebuild and Push to Quay
+    runs-on: ubuntu-latest
+    needs: list-tags
+    if: needs.list-tags.outputs.tags != '[]'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJson(needs.list-tags.outputs.tags) }}
+
+    env:
+      REGISTRY: quay.io
+      IMAGE: sharplab/switchbot-mcp-server
+
+    steps:
+      - name: Check out the repo at a specific tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.tag }}
+
+      - name: Log in to Quay.io
+        uses: redhat-actions/podman-login@v1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.QUAY_BOT_USERNAME }}
+          password: ${{ secrets.QUAY_BOT_TOKEN }}
+
+      - name: Build image (buildah)
+        id: build_image
+        uses: redhat-actions/buildah-build@v2
+        with:
+          image: ${{ env.IMAGE }}
+          tags: ${{ matrix.tag }}
+          containerfiles: |
+            ./switchbot-mcp-server/src/main/docker/Dockerfile
+          context: .
+
+      - name: Push to Quay
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ steps.build_image.outputs.image }}
+          tags: ${{ steps.build_image.outputs.tags }}
+          registry: ${{ env.REGISTRY }}
