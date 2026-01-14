@@ -21,7 +21,7 @@ dependencies {
     implementation("io.quarkiverse.mcp:quarkus-mcp-server-sse")
     testImplementation("io.quarkus:quarkus-junit5")
     testImplementation("io.quarkus:quarkus-junit5-mockito")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:6.2.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
 }
 
