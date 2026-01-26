@@ -9,7 +9,7 @@ logback = "1.5.24"
 assertj = "3.27.6"
 
 
-mockito-kotlin = "6.1.0"
+mockito-kotlin = "6.2.3"
 
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
