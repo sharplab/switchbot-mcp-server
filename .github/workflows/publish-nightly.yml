@@ -37,7 +37,7 @@ jobs:
             type=raw,value=nightly
 
       - name: Build and push (GHCR)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./switchbot-mcp-server/src/main/docker/Dockerfile
